@@ -9,7 +9,15 @@ import java.time.LocalDateTime;
 public class ParkingSession extends RentalSession {
     private Customer customer;
     private ParkingSpot parkingSpot;
+    // 주차를 하고 있다면 true, 주차를 끝냈다면 false로 설정
     private boolean active;
+
+    public ParkingSession(Customer customer, ParkingSpot parkingSpot) {
+        super(LocalDateTime.now(), null); // 주차 시작 시점은 현재 시간, 종료 시점은 null로 설정
+        this.customer = customer;
+        this.parkingSpot = parkingSpot;
+        this.active = true;
+    }
 
     public ParkingSession(LocalDateTime startTime, LocalDateTime endTime, Customer customer, ParkingSpot parkingSpot) {
         super(startTime, endTime);
@@ -32,6 +40,14 @@ public class ParkingSession extends RentalSession {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public long getDurationMinutes(){
+        if (getEndTime() != null) {
+            return java.time.Duration.between(getStartTime(), getEndTime()).toMinutes();
+        } else {
+            return java.time.Duration.between(getStartTime(), LocalDateTime.now()).toMinutes();
+        }
     }
 
 }

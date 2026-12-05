@@ -25,4 +25,8 @@ public abstract class RentalSession {
         int fee = (int) (durationInMinutes * 1000); // 분당 1000원
         return fee;
     }
+
+    public void setEndTime(LocalDateTime endTime) {
+        this.endTime = endTime;
+    }
 }
