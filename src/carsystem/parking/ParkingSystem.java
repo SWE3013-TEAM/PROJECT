@@ -4,7 +4,10 @@ import carsystem.common.RentalSystem;
 import carsystem.common.person.Admin;
 import carsystem.common.person.Customer;
 import carsystem.common.person.Person;
+import carsystem.parking.spot.ChargingSpot;
 import carsystem.parking.spot.ParkingSpot;
+import carsystem.parking.spot.RegularSpot;
+
 import java.util.ArrayList;
 
 public class ParkingSystem extends RentalSystem {
@@ -30,14 +33,24 @@ public class ParkingSystem extends RentalSystem {
     }
 
     // 주차 Map 출력
-    public void printMap(int floor) {
-        System.out.println("Floor " + floor + " Parking Map:");
-        for (ParkingSpot spot : spots) {
-            // 원하는 층의 주차 공간의 상태 출력
-            if (spot.getId().startsWith("F" + floor)) {
-                System.out.println(spot.getId() + " - " + (spot.isAvailable() ? "Available" : "Occupied"));
-            }
+    public void printMap() {
+        System.out.println("=      ===================================================");
+        int i = 0;
+        while (i < spots.size()) {
+            System.out.print(i == 0 ? "| 입구 " : "|      ");
+            int j = 0;
+            for (; j < 10 && (i + j) < spots.size(); j++) System.out.print(spots.get(i + j).isAvailable() ? (spots.get(i + j) instanceof RegularSpot ? "| ✅ " : spots.get(i + j) instanceof ChargingSpot ? "| 🔋 " : "| ♿️ ") : "| 🔴 ");
+            for (int k = 0; j + k < 10; k++) System.out.print("|    ");
+            System.out.println("| (" + spots.get(i).getId() + " ~ " + spots.get(i + j - 1).getId() + ")");
+            i += 10;
+            
+            if (i % 20 == 10) System.out.println("|                                                        |");
         }
+        System.out.println("==========================================================");
+
+        int cnt = 0;
+        for (ParkingSpot spot : spots) if (spot.isAvailable()) cnt++;
+        System.out.println("| 전체 자리: " + spots.size() + " | 주차됨: " + (spots.size() - cnt) + " | 잔여: " + cnt + " |");
     }
 
     // 주차 여부 확인
@@ -54,7 +67,7 @@ public class ParkingSystem extends RentalSystem {
     // 주차 시작
     public ParkingSession parking(Customer customer, String spotId) {
         for (ParkingSpot spot : spots) {
-            if (spot.getId().equals(spotId) && spot.isAvailable()) {
+            if (spot.getId().equals(spotId) && spot.isAvailable() && spot.canPark(customer.getVehicle())) {
                 ParkingSession session = new ParkingSession(customer, spot);
                 sessions.add(session);
                 spot.setAvailable(false);

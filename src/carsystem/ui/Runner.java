@@ -256,7 +256,7 @@ public class Runner {
     // ============
 
     public void parkingLot(ParkingSystem parkingSystem, Customer person) {
-        printParkingLotMap(parkingSystem);
+        parkingSystem.printMap();
 
         System.out.println();
 
@@ -294,38 +294,7 @@ public class Runner {
         }
     }
 
-    public void printParkingLotMap(ParkingSystem parkingSystem) {
-        parkingSystem.printMap(1);  // TODO: 층 입력?
 
-        // // TODO: TEST CODE
-        // List<ParkingSpot> spots = new ArrayList<>();
-        // spots.add(new RegularSpot("1번"));
-        // spots.add(new RegularSpot("2번"));
-        // spots.add(new RegularSpot("3번"));
-        // spots.add(new RegularSpot("4번"));
-        // spots.add(new RegularSpot("5번"));
-        // spots.add(new RegularSpot("6번"));
-        // spots.add(new RegularSpot("7번"));
-        // spots.add(new RegularSpot("8번"));
-        // spots.add(new RegularSpot("9번"));
-        // spots.add(new RegularSpot("10번"));
-        // spots.add(new RegularSpot("11번"));
-        // spots.add(new RegularSpot("12번"));
-        // spots.get(4).setAvailable(false);
-
-
-        // // TODO: 시스템에서 받아오도록 수정
-        // System.out.println("=      ===================================================");
-        // int i = 0;
-        // while (i < spots.size()) {
-        //     System.out.print(i == 0 ? "| 입구 " : "|      ");
-        //     int j = 0;
-        //     for (; j < 10 && (i + j) < spots.size(); j++) System.out.print(spots.get(i + j).isAvailable() ? "| ✅ " : "| 🔴 ");
-        //     for (int k = 0; j + k < 10; k++) System.out.print("|    ");
-        //     System.out.println("| (" + spots.get(i).getId() + " ~ " + spots.get(i + j - 1).getId() + ")");
-        //     i += 10;
-            
-        //     if (i % 20 == 10) System.out.println("|                                                        |");
         // }
         // System.out.println("==========================================================");
     }
