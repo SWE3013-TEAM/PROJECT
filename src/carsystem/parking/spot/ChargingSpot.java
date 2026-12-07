@@ -1,5 +1,8 @@
 package carsystem.parking.spot;
 
+import carsystem.common.vehicle.ElectricCar;
+import carsystem.common.vehicle.Vehicle;
+
 public class ChargingSpot extends ParkingSpot {
     private boolean charging; // 전기차 충전 가능 여부
 
@@ -14,5 +17,10 @@ public class ChargingSpot extends ParkingSpot {
 
     public void setCharging(boolean charging) {
         this.charging = charging;
+    }
+
+    @Override
+    public boolean canPark(Vehicle vehicle) {
+        return vehicle instanceof ElectricCar;
     }
 }

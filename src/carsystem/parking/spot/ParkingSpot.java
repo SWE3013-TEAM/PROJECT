@@ -1,6 +1,7 @@
 package carsystem.parking.spot;
 
 import carsystem.common.Rentable;
+import carsystem.common.vehicle.Vehicle;
 
 public abstract class ParkingSpot implements Rentable {
     private String id; // 주차 공간 고유 ID(식별자)
@@ -25,4 +26,5 @@ public abstract class ParkingSpot implements Rentable {
         this.available = available;
     }
 
+    public abstract boolean canPark(Vehicle vehicle);
 }
