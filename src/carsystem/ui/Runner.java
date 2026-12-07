@@ -1,5 +1,7 @@
 package carsystem.ui;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 import carsystem.common.person.Admin;
@@ -17,6 +19,7 @@ import carsystem.rental.CarRentalSystem;
 public class Runner {
 
     private Scanner scan = new Scanner(System.in);
+    private Map<String, Person> userMap = new HashMap<>();
 
     // ============
 
@@ -32,13 +35,19 @@ public class Runner {
             System.out.print("이름: ");
             name = scan.nextLine();
 
-            if (!name.equals("admin")) {
-                break;
+            if (name.equals("admin")) {
+                System.out.print("정말 관리자 계정으로 로그인 하시겠습니까? (Y or N): ");
+                if (scan.nextLine().toUpperCase().equals("Y")) {
+                    if (!userMap.containsKey(name)) userMap.put(name, new Admin(name, name));
+                    return userMap.get(name);
+                }
             }
-
-            System.out.print("정말 관리자 계정으로 로그인 하시겠습니까? (Y or N): ");
-            if (scan.nextLine().toUpperCase().equals("Y")) {
-                return new Admin(name, name);
+            else {
+                if (userMap.containsKey(name)) {
+                    System.out.println("기존 계정을 불러왔습니다.");
+                    return userMap.get(name);
+                }
+                break;
             }
         }
 
@@ -49,142 +58,10 @@ public class Runner {
 
         System.out.print("차량이 있나요? (Y or N): ");
         if (scan.nextLine().toUpperCase().equals("Y")) {
-            System.out.println("* 승용차: 1, 전기차: 2, 오토바이: 3, 트럭: 4");
-            
-            Vehicle vehicle = null;
-            while (vehicle == null) {
-                System.out.print("종류: ");
-                
-                int select = scan.nextInt(); scan.nextLine();
-                switch (select) {
-                    case 1: {
-                        System.out.print("차량 모델: ");
-                        String model = scan.nextLine();
-
-                        System.out.print("차량 번호: ");
-                        String licensePlate = scan.nextLine();
-
-                        System.out.print("차량 무게: ");
-                        int weight = -1;
-                        while (weight == -1) {
-                            try { weight = scan.nextInt(); scan.nextLine(); }
-                            catch (Exception e) { scan.nextLine(); }
-                        }
-
-                        System.out.print("차량 높이 (cm 단위): ");
-                        int height = -1;
-                        while (height == -1) {
-                            try { height = scan.nextInt(); scan.nextLine(); }
-                            catch (Exception e) { scan.nextLine(); }
-                        }
-
-                        System.out.print("장애인 차량 여부 (Y or N): ");
-                        boolean hadDisabledPermit = scan.nextLine().toUpperCase().equals("Y");
-
-                        vehicle = new Car(model, licensePlate, weight, height, hadDisabledPermit);
-                        break;
-                    }
-                    
-                    case 2: {
-                        System.out.print("차량 모델: ");
-                        String model = scan.nextLine();
-
-                        System.out.print("차량 번호: ");
-                        String licensePlate = scan.nextLine();
-
-                        System.out.print("차량 무게: ");
-                        int weight = -1;
-                        while (weight == -1) {
-                            try { weight = scan.nextInt(); scan.nextLine(); }
-                            catch (Exception e) { scan.nextLine(); }
-                        }
-
-                        System.out.print("차량 높이 (cm 단위): ");
-                        int height = -1;
-                        while (height == -1) {
-                            try { height = scan.nextInt(); scan.nextLine(); }
-                            catch (Exception e) { scan.nextLine(); }
-                        }
-
-                        System.out.print("장애인 차량 여부 (Y or N): ");
-                        boolean hadDisabledPermit = scan.nextLine().toUpperCase().equals("Y");
-
-                        vehicle = new ElectricCar(model, licensePlate, weight, height, hadDisabledPermit, 100);
-                        break;
-                    }
-
-                    case 3: {
-                        System.out.print("차량 모델: ");
-                        String model = scan.nextLine();
-
-                        System.out.print("차량 번호: ");
-                        String licensePlate = scan.nextLine();
-
-                        System.out.print("차량 무게: ");
-                        int weight = -1;
-                        while (weight == -1) {
-                            try { weight = scan.nextInt(); scan.nextLine(); }
-                            catch (Exception e) { scan.nextLine(); }
-                        }
-
-                        System.out.print("차량 높이 (cm 단위): ");
-                        int height = -1;
-                        while (height == -1) {
-                            try { height = scan.nextInt(); scan.nextLine(); }
-                            catch (Exception e) { scan.nextLine(); }
-                        }
-
-                        System.out.print("장애인 차량 여부 (Y or N): ");
-                        boolean hadDisabledPermit = scan.nextLine().toUpperCase().equals("Y");
-
-                        vehicle = new Motorcycle(model, licensePlate, weight, height, hadDisabledPermit);
-                        break;
-                    }
-
-                    case 4: {
-                        System.out.print("차량 모델: ");
-                        String model = scan.nextLine();
-
-                        System.out.print("차량 번호: ");
-                        String licensePlate = scan.nextLine();
-
-                        System.out.print("차량 무게: ");
-                        int weight = -1;
-                        while (weight == -1) {
-                            try { weight = scan.nextInt(); scan.nextLine(); }
-                            catch (Exception e) { scan.nextLine(); }
-                        }
-
-                        System.out.print("차량 높이 (cm 단위): ");
-                        int height = -1;
-                        while (height == -1) {
-                            try { height = scan.nextInt(); scan.nextLine(); }
-                            catch (Exception e) { scan.nextLine(); }
-                        }
-
-                        System.out.print("최대 적재량: ");
-                        int load = -1;
-                        while (load == -1) {
-                            try { load = scan.nextInt(); scan.nextLine(); }
-                            catch (Exception e) { scan.nextLine(); }
-                        }
-
-                        System.out.print("장애인 차량 여부 (Y or N): ");
-                        boolean hadDisabledPermit = scan.nextLine().toUpperCase().equals("Y");
-
-                        vehicle = new Truck(model, licensePlate, weight, height, hadDisabledPermit, load);
-                        break;
-                    }
-                
-                    default:
-                        System.out.println("오류가 발생했습니다.");
-                        break;
-                }
-            }
-
-            user.setVehicle(vehicle);
+            user.setVehicle(inputVehicle());
         }
 
+        userMap.put(name, user);
         return user;
     }
 
@@ -239,7 +116,180 @@ public class Runner {
     // ============
 
     public void myInfo(Person person) {
-        // TODO: 추후 내용 작성
+        System.out.print("이름: " + person.getName());
+        if (person instanceof Admin) System.out.println(" (관리자)");
+        else {
+            Customer customer = (Customer) person;
+            boolean parked = customer.getParking() != null && customer.getParking().isActive();
+
+            System.out.println();
+            System.out.println("면허 번호: " + customer.getLicenseNumber());
+
+            if (customer.getVehicle() != null) {
+                System.out.print("차량: " + customer.getVehicle().getModel() + " (" + customer.getVehicle().getLicensePlate() + ")");
+                if (parked) System.out.println(" -> 주차 중 (" + customer.getParking().getParkingSpot().getId() + ")");
+                else System.out.println();
+            }
+            else System.out.println("차량 없음");
+
+            if (customer.getRentalCar() != null) System.out.println("렌트 중: " + customer.getRentalCar().getRentalCar().getId());
+
+            System.out.println();
+            System.out.println("┌───┬────────────────────┬───┬────────────────────┐");
+            System.out.println("│ 1 │ 새 차량 등록        │ 2 │ 차량 삭제        │");
+            System.out.println("└───┴────────────────────┴───┴────────────────────┘");
+
+            int menu = -1;
+            while (menu == -1) {
+                try { menu = scan.nextInt(); scan.nextLine(); }
+                catch (Exception e) { scan.nextLine(); }
+            }
+
+            if (menu == 1) {
+                if (parked) System.out.println("차량이 주차되어 있습니다. 출차가 필요합니다.");
+                else customer.setVehicle(inputVehicle());
+            }
+            else if (menu == 2) {
+                if (parked) System.out.println("차량이 주차되어 있습니다. 출차가 필요합니다.");
+                else customer.setVehicle(null);
+            }
+        }
+    }
+
+    public Vehicle inputVehicle() {
+        Vehicle vehicle = null;
+        while (vehicle == null) {
+            System.out.println("* 승용차: 1, 전기차: 2, 오토바이: 3, 트럭: 4");
+            System.out.print("종류: ");
+            
+            int select = scan.nextInt(); scan.nextLine();
+            switch (select) {
+                case 1: {
+                    System.out.print("차량 모델: ");
+                    String model = scan.nextLine();
+
+                    System.out.print("차량 번호: ");
+                    String licensePlate = scan.nextLine();
+
+                    System.out.print("차량 무게: ");
+                    int weight = -1;
+                    while (weight == -1) {
+                        try { weight = scan.nextInt(); scan.nextLine(); }
+                        catch (Exception e) { scan.nextLine(); }
+                    }
+
+                    System.out.print("차량 높이 (cm 단위): ");
+                    int height = -1;
+                    while (height == -1) {
+                        try { height = scan.nextInt(); scan.nextLine(); }
+                        catch (Exception e) { scan.nextLine(); }
+                    }
+
+                    System.out.print("장애인 차량 여부 (Y or N): ");
+                    boolean hadDisabledPermit = scan.nextLine().toUpperCase().equals("Y");
+
+                    vehicle = new Car(model, licensePlate, weight, height, hadDisabledPermit);
+                    break;
+                }
+                
+                case 2: {
+                    System.out.print("차량 모델: ");
+                    String model = scan.nextLine();
+
+                    System.out.print("차량 번호: ");
+                    String licensePlate = scan.nextLine();
+
+                    System.out.print("차량 무게: ");
+                    int weight = -1;
+                    while (weight == -1) {
+                        try { weight = scan.nextInt(); scan.nextLine(); }
+                        catch (Exception e) { scan.nextLine(); }
+                    }
+
+                    System.out.print("차량 높이 (cm 단위): ");
+                    int height = -1;
+                    while (height == -1) {
+                        try { height = scan.nextInt(); scan.nextLine(); }
+                        catch (Exception e) { scan.nextLine(); }
+                    }
+
+                    System.out.print("장애인 차량 여부 (Y or N): ");
+                    boolean hadDisabledPermit = scan.nextLine().toUpperCase().equals("Y");
+
+                    vehicle = new ElectricCar(model, licensePlate, weight, height, hadDisabledPermit, 100);
+                    break;
+                }
+
+                case 3: {
+                    System.out.print("차량 모델: ");
+                    String model = scan.nextLine();
+
+                    System.out.print("차량 번호: ");
+                    String licensePlate = scan.nextLine();
+
+                    System.out.print("차량 무게: ");
+                    int weight = -1;
+                    while (weight == -1) {
+                        try { weight = scan.nextInt(); scan.nextLine(); }
+                        catch (Exception e) { scan.nextLine(); }
+                    }
+
+                    System.out.print("차량 높이 (cm 단위): ");
+                    int height = -1;
+                    while (height == -1) {
+                        try { height = scan.nextInt(); scan.nextLine(); }
+                        catch (Exception e) { scan.nextLine(); }
+                    }
+
+                    System.out.print("장애인 차량 여부 (Y or N): ");
+                    boolean hadDisabledPermit = scan.nextLine().toUpperCase().equals("Y");
+
+                    vehicle = new Motorcycle(model, licensePlate, weight, height, hadDisabledPermit);
+                    break;
+                }
+
+                case 4: {
+                    System.out.print("차량 모델: ");
+                    String model = scan.nextLine();
+
+                    System.out.print("차량 번호: ");
+                    String licensePlate = scan.nextLine();
+
+                    System.out.print("차량 무게: ");
+                    int weight = -1;
+                    while (weight == -1) {
+                        try { weight = scan.nextInt(); scan.nextLine(); }
+                        catch (Exception e) { scan.nextLine(); }
+                    }
+
+                    System.out.print("차량 높이 (cm 단위): ");
+                    int height = -1;
+                    while (height == -1) {
+                        try { height = scan.nextInt(); scan.nextLine(); }
+                        catch (Exception e) { scan.nextLine(); }
+                    }
+
+                    System.out.print("최대 적재량: ");
+                    int load = -1;
+                    while (load == -1) {
+                        try { load = scan.nextInt(); scan.nextLine(); }
+                        catch (Exception e) { scan.nextLine(); }
+                    }
+
+                    System.out.print("장애인 차량 여부 (Y or N): ");
+                    boolean hadDisabledPermit = scan.nextLine().toUpperCase().equals("Y");
+
+                    vehicle = new Truck(model, licensePlate, weight, height, hadDisabledPermit, load);
+                    break;
+                }
+            
+                default:
+                    System.out.println("오류가 발생했습니다.");
+                    break;
+            }
+        }
+
+        return vehicle;
     }
 
     // ============
@@ -280,6 +330,7 @@ public class Runner {
                     person.setParking(session);
                 }
                 else {
+                    id = null;
                     System.out.println("주차 실패했습니다. 주차장 자리를 다시 확인해주세요.");
                 }
             }
@@ -294,9 +345,12 @@ public class Runner {
         }
     }
 
+    // ============
+
+    public void carRental(CarRentalSystem carRentalSystem, Customer person) {
+        // if (!carRentalSystem.) {
 
         // }
-        // System.out.println("==========================================================");
     }
 
     // ============
