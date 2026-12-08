@@ -1,5 +1,7 @@
 package carsystem.ui;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
@@ -15,6 +17,7 @@ import carsystem.common.vehicle.Vehicle;
 import carsystem.parking.ParkingSession;
 import carsystem.parking.ParkingSystem;
 import carsystem.rental.CarRentalSystem;
+import carsystem.rental.RentalCarSession;
 
 public class Runner {
 
@@ -316,8 +319,34 @@ public class Runner {
 
         Vehicle vehicle = person.getVehicle();
         if (vehicle == null) {
-            System.out.println("차량이 없습니다.");
-            return;
+            if (person.getRentalCar() != null) {
+                System.out.println("렌터카입니다. 반납 전 출차해야 합니다.");
+                vehicle = person.getRentalCar().getRentalCar().getVehicle();
+            }
+            else {
+                System.out.println("차량이 없습니다.");
+                return;
+            }
+        }
+        else if (person.getRentalCar() != null) {
+            int select = -1;
+            while (select == -1) {
+                System.out.print("차량을 선택해주세요. (자가 차량: 1, 렌터카: 2): ");
+                
+                try { select = scan.nextInt(); scan.nextLine(); }
+                catch (Exception e) { scan.nextLine(); }
+
+                if (select == 1) {
+                    vehicle = person.getVehicle();
+                    break;
+                }
+                else if (select == 2) {
+                    System.out.println("렌터카입니다. 반납 전 출차해야 합니다.");
+                    vehicle = person.getRentalCar().getRentalCar().getVehicle();
+                    break;
+                }
+                select = -1;
+            }
         }
 
         // 주차한 차량 없음
@@ -352,9 +381,52 @@ public class Runner {
     // ============
 
     public void carRental(CarRentalSystem carRentalSystem, Customer person) {
-        // if (!carRentalSystem.) {
+        
+        // 렌트한 차량 없는 경우
+        if (person.getRentalCar() == null) {
+            carRentalSystem.printRentalCars();
 
-        // }
+            System.out.print("렌트할 차량을 입력해주세요(렌트하지 않기: \"none\"): ");
+
+            String id = null;
+            while (id == null) {
+                id = scan.nextLine();
+
+                if (id.equals("none")) return;
+
+                System.out.print("대여 기간을 입력해주세요: ");
+                int days = -1;
+                while (days <= 0) {
+                    try { days = scan.nextInt(); scan.nextLine(); }
+                    catch (Exception e) { scan.nextLine(); }
+                }
+
+
+                RentalCarSession session = carRentalSystem.rentCar(person, id, LocalDateTime.now().plusDays(days));
+                if (session != null) {
+                    System.out.println("렌트 완료했습니다.");
+                }
+                else {
+                    id = null;
+                    System.out.println("렌트 실패했습니다. 입력한 정보를 다시 확인해주세요.");
+                }
+            }
+        }
+
+        // 렌트한 차량이 있는 경우
+        else {
+            System.out.println("현재 렌트 정보: " + person.getRentalCar().getRentalCar().getId() + " | " + person.getRentalCar().getExpectedEnd().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) + "까지 반납");
+
+            if (person.getRentalCar().isOverdue()) System.out.print("현재 연체중입니다. ");
+            System.out.println("차량을 반납할까요? (Y or N)");
+
+            if (scan.nextLine().toUpperCase().equals("Y")) {
+                int fee = carRentalSystem.returnCar(person.getRentalCar());
+                if (fee != -1) {
+                    System.out.println("반납 완료하였습니다. 요금: " + fee + "원");
+                }
+            }
+        }
     }
 
     // ============
@@ -380,6 +452,11 @@ public class Runner {
                 
                 case Menu.PARKING_LOT:
                     if (user instanceof Customer) parkingLot(parkingSystem, (Customer)user);
+                    else System.out.println("관리자 계정으로 로그인한 상태입니다.");
+                    break;
+
+                case Menu.RENTAL_CAR:
+                    if (user instanceof Customer) carRental(carRentalSystem, (Customer)user);
                     else System.out.println("관리자 계정으로 로그인한 상태입니다.");
                     break;
             

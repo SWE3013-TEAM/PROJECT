@@ -32,10 +32,11 @@ public class CarRentalSystem extends RentalSystem {
     }
 
     public void printRentalCars() {
-        System.out.println("Rental Cars:");
+        System.out.println("==================== 렌터카 목록 ====================");
         for (RentalCar car : rentalCars) {
-            System.out.println("ID: " + car.getId() + ", Available: " + car.isAvailable() + ", Daily Rate: " + car.getDailyRate());
+            System.out.println("| " + car.getId() + " | " + (car.isAvailable() ? "✅ 대여 가능 " : "🔴 대여 중   ") + " | 하루 " + String.format("%,7d", car.getDailyRate()) + "원 | " + car.getVehicle().getModel() + " (" + car.getVehicle().getLicensePlate() + ")");
         }
+        System.out.println("=====================================================");
     }
 
     public RentalCar findRentalCar(String rentalId) {
