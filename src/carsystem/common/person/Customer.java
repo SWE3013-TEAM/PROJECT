@@ -1,13 +1,11 @@
 package carsystem.common.person;
 
 import carsystem.common.vehicle.Vehicle;
-import carsystem.parking.ParkingSession;
 import carsystem.rental.RentalCarSession;
 
 public class Customer extends Person {
     private String licenseNumber;
     private Vehicle vehicle;
-    private ParkingSession parkingSession;
     private RentalCarSession rentalCarSession;
 
     public Customer(String name, String id, String licenseNumber) {
@@ -27,17 +25,6 @@ public class Customer extends Person {
     public void setVehicle(Vehicle vehicle) {
         this.vehicle = vehicle;
     }
-
-
-    //주차 시스템
-    public ParkingSession getParking() {
-        return parkingSession;
-    }
-
-    public void setParking(ParkingSession parkingSession) {
-        this.parkingSession = parkingSession;
-    }
-
 
     //렌트카 시스템
     public RentalCarSession getRentalCar() {

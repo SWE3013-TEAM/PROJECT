@@ -2,8 +2,8 @@ package carsystem.parking;
 
 import carsystem.common.RentalSystem;
 import carsystem.common.person.Admin;
-import carsystem.common.person.Customer;
 import carsystem.common.person.Person;
+import carsystem.common.vehicle.Vehicle;
 import carsystem.parking.spot.ChargingSpot;
 import carsystem.parking.spot.ParkingSpot;
 import carsystem.parking.spot.RegularSpot;
@@ -53,24 +53,16 @@ public class ParkingSystem extends RentalSystem {
         System.out.println("| 전체 자리: " + spots.size() + " | 주차됨: " + (spots.size() - cnt) + " | 잔여: " + cnt + " |");
     }
 
-    // 주차 여부 확인
-    public boolean isParked(Customer customer) {
-        for (ParkingSession session : sessions) {
-            // 입력받은 차량과 세션의 고객 차량이 동일하고, 세션이 활성화 상태라면 주차 중으로 간주
-            if (session.getCustomer().equals(customer) && session.isActive()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     // 주차 시작
-    public ParkingSession parking(Customer customer, String spotId) {
+    public ParkingSession parking(Vehicle vehicle, String spotId) {
+        if (vehicle == null || vehicle.isParked()) return null;  // 주차 실패
+
         for (ParkingSpot spot : spots) {
-            if (spot.getId().equals(spotId) && spot.isAvailable() && spot.canPark(customer.getVehicle())) {
-                ParkingSession session = new ParkingSession(customer, spot);
+            if (spot.getId().equals(spotId) && spot.isAvailable() && spot.canPark(vehicle)) {
+                ParkingSession session = new ParkingSession(vehicle, spot);
                 sessions.add(session);
                 spot.setAvailable(false);
+                vehicle.setParkingSession(session);
                 return session;
             }
         }

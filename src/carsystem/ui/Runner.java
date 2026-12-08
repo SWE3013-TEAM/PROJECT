@@ -120,14 +120,15 @@ public class Runner {
         if (person instanceof Admin) System.out.println(" (관리자)");
         else {
             Customer customer = (Customer) person;
-            boolean parked = customer.getParking() != null && customer.getParking().isActive();
+            Vehicle vehicle = customer.getVehicle();
+            boolean parked = vehicle != null && vehicle.isParked();
 
             System.out.println();
             System.out.println("면허 번호: " + customer.getLicenseNumber());
 
             if (customer.getVehicle() != null) {
                 System.out.print("차량: " + customer.getVehicle().getModel() + " (" + customer.getVehicle().getLicensePlate() + ")");
-                if (parked) System.out.println(" -> 주차 중 (" + customer.getParking().getParkingSpot().getId() + ")");
+                if (parked) System.out.println(" -> 주차 중 (" + vehicle.getParkingSession().getParkingSpot().getId() + ")");
                 else System.out.println();
             }
             else System.out.println("차량 없음");
@@ -310,13 +311,14 @@ public class Runner {
 
         System.out.println();
 
-        // 주차한 차량 없음
-        if (!parkingSystem.isParked(person)) {
-            if (person.getVehicle() == null) {
-                System.out.println("사용 가능한 차량이 없습니다.");
-                return;
-            }
+        Vehicle vehicle = person.getVehicle();
+        if (vehicle == null) {
+            System.out.println("차량이 없습니다.");
+            return;
+        }
 
+        // 주차한 차량 없음
+        if (!vehicle.isParked()) {
             System.out.print("주차할 자리를 입력해주세요(주차장 나가기: \"none\"): ");
             String id = null;
             while (id == null) {
@@ -324,10 +326,9 @@ public class Runner {
 
                 if (id.equals("none")) break;
 
-                ParkingSession session = parkingSystem.parking(person, id);
+                ParkingSession session = parkingSystem.parking(vehicle, id);
                 if (session != null) {
                     System.out.println("주차 완료했습니다.");
-                    person.setParking(session);
                 }
                 else {
                     id = null;
@@ -338,9 +339,9 @@ public class Runner {
 
         // 주차한 차량 있음
         else {
-            System.out.print("현재 요금은 " + parkingSystem.exitFee(person.getParking()) + "원입니다. 출차할까요? (Y or N): ");
+            System.out.print("현재 요금은 " + parkingSystem.exitFee(vehicle.getParkingSession()) + "원입니다. 출차할까요? (Y or N): ");
             if (scan.nextLine().toUpperCase().equals("Y")) {
-                parkingSystem.exitParking(person.getParking()); // TODO: 세션 종료는 어떤 객체가???
+                parkingSystem.exitParking(vehicle.getParkingSession());
             }
         }
     }
