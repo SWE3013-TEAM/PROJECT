@@ -1,7 +1,6 @@
 package carsystem.parking;
 
 import carsystem.common.RentalSession;
-import carsystem.common.person.Customer;
 import carsystem.common.vehicle.Vehicle;
 import carsystem.parking.spot.ParkingSpot;
 import java.time.LocalDateTime;
@@ -19,13 +18,6 @@ public class ParkingSession extends RentalSession {
         this.parkingSpot = parkingSpot;
         this.active = true;
     }
-
-    // public ParkingSession(LocalDateTime startTime, LocalDateTime endTime, Vehicle vehicle, ParkingSpot parkingSpot) {
-    //     super(startTime, endTime);
-    //     this.vehicle = vehicle;
-    //     this.parkingSpot = parkingSpot;
-    //     this.active = true;
-    // }
 
     public Vehicle getVehicle() {
         return vehicle;
