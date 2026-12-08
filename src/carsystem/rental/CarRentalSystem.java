@@ -31,6 +31,16 @@ public class CarRentalSystem extends RentalSystem {
         rentalCars.add(rentalCar);
     }
 
+    public boolean removeRental(String id) {
+        for (RentalCar car : rentalCars) {
+            if (car.getId().equals(id) && car.isAvailable()) {
+                rentalCars.remove(car);
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void printRentalCars() {
         System.out.println("==================== 렌터카 목록 ====================");
         for (RentalCar car : rentalCars) {

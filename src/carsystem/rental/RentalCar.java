@@ -39,4 +39,12 @@ public class RentalCar implements Rentable {
     public Vehicle getVehicle() {
         return vehicle;
     }
+
+    public boolean setDailyRate(int dailyRate) {
+        if (!isAvailable()) return false;
+        else {
+            this.dailyRate = dailyRate;
+            return true;
+        }
+    }
 }

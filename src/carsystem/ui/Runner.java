@@ -17,6 +17,7 @@ import carsystem.common.vehicle.Vehicle;
 import carsystem.parking.ParkingSession;
 import carsystem.parking.ParkingSystem;
 import carsystem.rental.CarRentalSystem;
+import carsystem.rental.RentalCar;
 import carsystem.rental.RentalCarSession;
 
 public class Runner {
@@ -301,13 +302,158 @@ public class Runner {
 
     // ============
 
-    public void adminPage(Person person) {
+    public void adminPage(Person person, ParkingSystem parkingSystem, CarRentalSystem carRentalSystem) {
         if (!(person instanceof Admin)) {
             System.out.println("관리자가 아닙니다. 관리자 로그인 후 접근할 수 있습니다.");
             System.out.println();
+            return;
         }
 
-        // TODO: 추후 내용 작성
+        System.out.println("┌───┬────────────────────┐┌───┬────────────────────┐");
+        System.out.println("│ 1 │ 주차장 관리        ││ 0 │ 뒤로               │");
+        System.out.println("├───┼────────────────────┤└───┴────────────────────┘");
+        System.out.println("│ 2 │ 렌터카 관리        │");
+        System.out.println("└───┴────────────────────┘");
+
+        while (true) {
+            System.out.print("메뉴 선택: ");
+
+            int select = -1;
+            try { select = scan.nextInt(); scan.nextLine(); }
+            catch (Exception e) { scan.nextLine(); }
+
+            switch (select) {
+                case 0:
+                    return;
+
+                case 1: {
+                    parkingSystem.printMap();
+                    System.out.println();
+
+                    System.out.print("기본 시간 설정 (단위: 분): ");
+                    int baseMinutes = -1;
+                    try { baseMinutes = scan.nextInt(); scan.nextLine(); }
+                    catch (Exception e) { scan.nextLine(); }
+                    if (baseMinutes < 0) {
+                        System.out.println("오류가 발생했습니다.");
+                        break;
+                    }
+
+                    System.out.print("기본 요금 설정: ");
+                    int baseFee = -1;
+                    try { baseFee = scan.nextInt(); scan.nextLine(); }
+                    catch (Exception e) { scan.nextLine(); }
+                    if (baseFee < 0) {
+                        System.out.println("오류가 발생했습니다.");
+                        break;
+                    }
+
+                    System.out.print("추가 시간 요금 설정: ");
+                    int extraFeePerHour = -1;
+                    try { extraFeePerHour = scan.nextInt(); scan.nextLine(); }
+                    catch (Exception e) { scan.nextLine(); }
+                    if (extraFeePerHour < 0) {
+                        System.out.println("오류가 발생했습니다.");
+                        break;
+                    }
+
+                    parkingSystem.setFeePolicy(person, baseMinutes, baseFee, extraFeePerHour);
+                    break;
+                }
+
+                case 2:
+                    adminRental(carRentalSystem);
+                    break;
+
+                default:
+                    System.out.println("메뉴가 존재하지 않습니다. 다시 입력해주세요.");
+                    break;
+            }
+        }
+    }
+
+    public void adminRental(CarRentalSystem carRentalSystem) {
+        System.out.println("┌───┬────────────────────┬───┬────────────────────┐┌───┬────────────────────┐");
+        System.out.println("│ 1 │ 차량 현황          │ 3 │ 차량 삭제          ││ 0 │ 뒤로               │");
+        System.out.println("├───┼────────────────────┼───┼────────────────────┤└───┴────────────────────┘");
+        System.out.println("│ 2 │ 차량 등록          │ 4 │ 요금 수정          │");
+        System.out.println("└───┴────────────────────┴───┴────────────────────┘");
+
+        while (true) {
+            System.out.print("렌터카 관리 메뉴 선택: ");
+
+            int select = -1;
+            try { select = scan.nextInt(); scan.nextLine(); }
+            catch (Exception e) { scan.nextLine(); }
+
+            switch (select) {
+                case 0:
+                    return;
+
+                case 1:
+                    carRentalSystem.printRentalCars();
+                    System.out.println();
+
+                    carRentalSystem.printActiveRentals();
+                    System.out.println();
+                    break;
+
+                case 2: {
+                    Vehicle newVehicle = inputVehicle();
+
+                    System.out.print("렌터카 ID: ");
+                    String id = scan.nextLine();
+
+                    System.out.print("일일 요금: ");
+                    int dailyRate = -1;
+                    try { dailyRate = scan.nextInt(); scan.nextLine(); }
+                    catch (Exception e) { scan.nextLine(); }
+                    if (dailyRate < 0) {
+                        System.out.println("오류가 발생했습니다.");
+                        break;
+                    }
+
+                    carRentalSystem.addRental(new RentalCar(id, dailyRate, newVehicle));
+                    break;
+                }
+
+                case 3: {
+                    System.out.print("렌터카 ID: ");
+                    String id = scan.nextLine();
+
+                    if (carRentalSystem.removeRental(id)) System.out.println("삭제 완료했습니다.");
+                    else System.out.println("삭제 실패했습니다. 없는 ID이거나 대여 중인 차량입니다.");
+                    break;
+                }
+
+                case 4: {
+                    System.out.print("렌터카 ID: ");
+                    String id = scan.nextLine();
+
+                    RentalCar car = carRentalSystem.findRentalCar(id);
+                    if (car == null || !car.isAvailable()) {
+                        System.out.println("수정 실패했습니다. 없는 ID이거나 대여 중인 차량입니다.");
+                        break;
+                    }
+
+                    System.out.print("일일 요금 (현재: " + car.getDailyRate() + "원): ");
+                    int dailyRate = -1;
+                    try { dailyRate = scan.nextInt(); scan.nextLine(); }
+                    catch (Exception e) { scan.nextLine(); }
+                    if (dailyRate < 0) {
+                        System.out.println("오류가 발생했습니다.");
+                        break;
+                    }
+
+                    if (car.setDailyRate(dailyRate)) System.out.println("수정했습니다.");
+                    break;
+                }
+
+                default:
+                    System.out.println("메뉴가 존재하지 않습니다. 다시 입력해주세요.");
+                    break;
+            }
+        }
     }
 
     // ============
@@ -447,7 +593,7 @@ public class Runner {
                     break;
                 
                 case Menu.ADMIN_PAGE:
-                    adminPage(user);
+                    adminPage(user, parkingSystem, carRentalSystem);
                     break;
                 
                 case Menu.PARKING_LOT:
