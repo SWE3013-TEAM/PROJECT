@@ -163,7 +163,10 @@ public class Runner {
             System.out.println("* 승용차: 1, 전기차: 2, 오토바이: 3, 트럭: 4");
             System.out.print("종류: ");
             
-            int select = scan.nextInt(); scan.nextLine();
+            int select = -1;
+            try { select = scan.nextInt(); scan.nextLine(); }
+            catch (Exception e) { scan.nextLine(); }
+
             switch (select) {
                 case 1: {
                     System.out.print("차량 모델: ");

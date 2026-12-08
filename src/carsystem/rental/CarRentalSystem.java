@@ -16,7 +16,7 @@ public class CarRentalSystem extends RentalSystem {
 
     public void addRental(RentalCar rentalCar) {
 
-        if (rentalCar == null) {
+        if (rentalCar == null || rentalCar.getVehicle() == null) {
             System.out.println("등록할 차량이 없습니다.");
             return;
         }
@@ -75,8 +75,13 @@ public class CarRentalSystem extends RentalSystem {
 
     public int returnCar(RentalCarSession session) {
 
-        if(session == null || !rentalSessions.contains(session) || !session.isActive()) {
+        if (session == null || !rentalSessions.contains(session) || !session.isActive()) {
             System.out.println("유효하지 않은 세션입니다.");
+            return -1; // 세션이 유효하지 않거나 존재하지 않을 경우 -1 반환
+        }
+
+        if (session.getRentalCar().getVehicle().isParked()) {
+            System.out.println("주차되어 있는 차량입니다. 출차 후 반납해 주세요.");
             return -1; // 세션이 유효하지 않거나 존재하지 않을 경우 -1 반환
         }
 
